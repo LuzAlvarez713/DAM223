@@ -1,11 +1,10 @@
-
 {
   "expo": {
-    "name": "repa2",
-    "slug": "repa2",
+    "name": "Usuarios SQLite",
+    "slug": "usuarios-sqlite",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/splash-icon.png",
+    "icon": "./assets/iconn.png",
     "userInterfaceStyle": "light",
     "ios": {
       "supportsTablet": true
@@ -14,13 +13,33 @@
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#ffffff"
-      }
+      },
+      "package": "com.luzalvarez713.repa2"
     },
     "web": {
       "favicon": "./assets/favicon.png"
     },
     "plugins": [
-      "expo-router"
-    ]
+  "expo-router",
+  "expo-sqlite",
+  [
+    "expo-splash-screen",
+    {
+      "backgroundColor": "#FFFFFF",
+      "image": "./assets/splash-icon.png",
+      "imageWidth": 180
+    }
+  ]
+],
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "7dbc6d41-b95e-45d5-8a38-bf3377fa8ea9"
+      }
+    }
   }
 }

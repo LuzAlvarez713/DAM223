@@ -1,29 +1,128 @@
-import React, { useState } from 'react';
-import { SafeAreaView,View,Text, TextInput, Pressable, StyleSheet,} from 'react-native';
-import { useLocalSearchParams, router } from 'expo-router';
 
+import React, { useState } from 'react';
+
+import {
+  SafeAreaView,
+  View,
+  Text,
+  TextInput,
+  Pressable,
+  StyleSheet,
+  Alert,
+  Platform,
+  ActivityIndicator
+} from 'react-native';
+
+import {
+  useLocalSearchParams,
+  router
+} from 'expo-router';
+
+import {
+  actualizarUsuario as guardarCambios
+} from '../services/usuariosService';
 
 export default function ActualizarUsuarioScreen() {
-  const params=useLocalSearchParams();
+  const params = useLocalSearchParams();
 
-  const [nombre, setNombre] = useState(params.nombre);
-  const [edad, setEdad] = useState(params.edad);
+  const id = Array.isArray(params.id)
+    ? params.id[0]
+    : params.id;
 
-  const actualizarUsuario = () => {}
+  const nombreInicial = Array.isArray(params.nombre)
+    ? params.nombre[0]
+    : params.nombre;
 
+  const edadInicial = Array.isArray(params.edad)
+    ? params.edad[0]
+    : params.edad;
 
+  const [nombre, setNombre] = useState(nombreInicial ?? '');
+  const [edad, setEdad] = useState(edadInicial ?? '');
+  const [guardando, setGuardando] = useState(false);
 
+  function mostrarMensaje(titulo, mensaje, regresar = false) {
+    if (Platform.OS === 'web') {
+      window.alert(`${titulo}\n\n${mensaje}`);
 
+      if (regresar) {
+        router.back();
+      }
+    } else {
+      Alert.alert(
+        titulo,
+        mensaje,
+        [
+          {
+            text: 'Aceptar',
+            onPress: () => {
+              if (regresar) {
+                router.back();
+              }
+            }
+          }
+        ]
+      );
+    }
+  }
 
+  async function actualizarUsuario() {
+    if (guardando) return;
+
+    if (!id) {
+      mostrarMensaje(
+        'Error',
+        'No se recibió el ID del usuario.'
+      );
+      return;
+    }
+
+    try {
+      setGuardando(true);
+
+      await guardarCambios(id, nombre, edad);
+
+      mostrarMensaje(
+        '¡Actualización exitosa!',
+        'Los cambios se guardaron correctamente.',
+        true
+      );
+
+    } catch (error) {
+      mostrarMensaje(
+        'Error',
+        error.message || 'No se pudieron guardar los cambios.'
+      );
+
+      console.error(error);
+
+    } finally {
+      setGuardando(false);
+    }
+  }
 
   return (
     <SafeAreaView style={styles.container}>
+
+      <Pressable
+        style={styles.botonRegresar}
+        onPress={() => router.back()}
+        disabled={guardando}
+      >
+        <Text style={styles.textoRegresar}>
+          ← Regresar
+        </Text>
+      </Pressable>
 
       <Text style={styles.titulo}>
         Actualizar Usuario
       </Text>
 
       <View style={styles.card}>
+
+        <Text style={styles.label}>
+          ID del usuario: {id || 'No recibido'}
+        </Text>
 
         <Text style={styles.label}>
           Nombre
@@ -34,6 +133,7 @@ export default function ActualizarUsuarioScreen() {
           value={nombre}
           onChangeText={setNombre}
           placeholder="Nombre"
+          editable={!guardando}
         />
 
         <Text style={styles.label}>
@@ -46,29 +146,51 @@ export default function ActualizarUsuarioScreen() {
           onChangeText={setEdad}
           placeholder="Edad"
           keyboardType="numeric"
+          editable={!guardando}
         />
 
         <Pressable
-          style={styles.boton}
+          style={[
+            styles.boton,
+            guardando && styles.botonDeshabilitado
+          ]}
           onPress={actualizarUsuario}
+          disabled={guardando}
         >
-          <Text style={styles.textoBoton}>
-            Guardar cambios
-          </Text>
+          {guardando ? (
+            <ActivityIndicator color="#1F2937" />
+          ) : (
+            <Text style={styles.textoBoton}>
+              Guardar cambios
+            </Text>
+          )}
         </Pressable>
 
       </View>
-
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-
   container: {
     flex: 1,
     backgroundColor: '#F5F7FA',
     padding: 20,
+  },
+
+  botonRegresar: {
+    alignSelf: 'flex-start',
+    backgroundColor: '#E5E7EB',
+    paddingVertical: 10,
+    paddingHorizontal: 16,
+    borderRadius: 10,
+    marginBottom: 15,
+  },
+
+  textoRegresar: {
+    color: '#1F2937',
+    fontSize: 16,
+    fontWeight: 'bold',
   },
 
   titulo: {
@@ -110,10 +232,13 @@ const styles = StyleSheet.create({
     marginTop: 10,
   },
 
+  botonDeshabilitado: {
+    opacity: 0.6,
+  },
+
   textoBoton: {
     color: '#1F2937',
     fontSize: 16,
     fontWeight: 'bold',
   },
-
 });
